@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project, ProjectSectionItem, UserProfile } from '../types';
-import { Github, FileText, Settings, X, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { Github, FileText, Settings, X, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, ExternalLink, Image as ImageIcon } from 'lucide-react';
+import { normalizeImageUrl } from '../utils/imageUrl';
 
 interface ProjectsSectionProps {
   projects: Project[];
@@ -15,16 +16,16 @@ const formatProjectContent = (text: string) => {
   let formatted = text;
 
   // 1. Markdown Headers (e.g. ### Header, ## Header, # Header)
-  formatted = formatted.replace(/^### (.*$)/gim, '<span class="block text-xs sm:text-sm font-bold text-slate-900 mt-2 mb-1 font-mono">$1</span>');
-  formatted = formatted.replace(/^## (.*$)/gim, '<span class="block text-sm sm:text-base font-bold text-slate-900 mt-2.5 mb-1.5 font-mono">$1</span>');
-  formatted = formatted.replace(/^# (.*$)/gim, '<span class="block text-base sm:text-lg font-bold text-slate-900 mt-3 mb-2 font-mono">$1</span>');
+  formatted = formatted.replace(/^### (.*$)/gim, '<span class="block text-sm sm:text-base font-bold text-slate-900 mt-2.5 mb-1 font-mono">$1</span>');
+  formatted = formatted.replace(/^## (.*$)/gim, '<span class="block text-base sm:text-lg font-bold text-slate-900 mt-3 mb-1.5 font-mono">$1</span>');
+  formatted = formatted.replace(/^# (.*$)/gim, '<span class="block text-lg sm:text-xl font-bold text-slate-900 mt-3.5 mb-2 font-mono">$1</span>');
 
   // 2. Custom Size Tags
-  formatted = formatted.replace(/\[xl\](.*?)\[\/xl\]/gi, '<span class="text-base sm:text-lg font-bold text-slate-900 leading-snug">$1</span>');
-  formatted = formatted.replace(/\[lg\](.*?)\[\/lg\]/gi, '<span class="text-sm sm:text-base font-bold text-slate-900 leading-snug">$1</span>');
-  formatted = formatted.replace(/\[md\](.*?)\[\/md\]/gi, '<span class="text-xs sm:text-sm font-semibold text-slate-800">$1</span>');
-  formatted = formatted.replace(/\[big\](.*?)\[\/big\]/gi, '<span class="text-sm sm:text-base font-bold text-slate-900 leading-snug">$1</span>');
-  formatted = formatted.replace(/<big>(.*?)<\/big>/gi, '<span class="text-sm sm:text-base font-bold text-slate-900 leading-snug">$1</span>');
+  formatted = formatted.replace(/\[xl\](.*?)\[\/xl\]/gi, '<span class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">$1</span>');
+  formatted = formatted.replace(/\[lg\](.*?)\[\/lg\]/gi, '<span class="text-base sm:text-lg font-bold text-slate-900 leading-snug">$1</span>');
+  formatted = formatted.replace(/\[md\](.*?)\[\/md\]/gi, '<span class="text-sm sm:text-base font-semibold text-slate-800">$1</span>');
+  formatted = formatted.replace(/\[big\](.*?)\[\/big\]/gi, '<span class="text-base sm:text-lg font-bold text-slate-900 leading-snug">$1</span>');
+  formatted = formatted.replace(/<big>(.*?)<\/big>/gi, '<span class="text-base sm:text-lg font-bold text-slate-900 leading-snug">$1</span>');
 
   // 3. Custom Color / Highlight Tags
   formatted = formatted.replace(/\[blue\](.*?)\[\/blue\]/gi, '<span class="text-[#0055ff] font-bold">$1</span>');
@@ -41,7 +42,7 @@ const formatProjectContent = (text: string) => {
   formatted = formatted.replace(/!\[(.*?)\]\((.*?)\)/g, '<div class="my-2 text-center"><img src="$2" alt="$1" class="w-full max-w-[560px] mx-auto h-auto object-cover inline-block" referrerpolicy="no-referrer" /></div>');
 
   // 6. Inline Code: `code`
-  formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[#0055ff] font-mono text-[11px] border border-slate-200">$1</code>');
+  formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[#0055ff] font-mono text-xs sm:text-[13px] border border-slate-200">$1</code>');
 
   return formatted;
 };
@@ -92,15 +93,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 )}
               </div>
             )}
-            {onOpenAdminProjects && (
-              <button
-                onClick={onOpenAdminProjects}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-[#0055ff] text-white text-xs font-mono font-bold transition-colors rounded-none shadow-2xs"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>프로젝트 관리 / 사진 추가</span>
-              </button>
-            )}
             <span className="text-[10px] font-mono text-slate-400 hidden sm:block">
               TOTAL: {filteredProjects.length} PROJECTS
             </span>
@@ -129,22 +121,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   }`}
                 >
                   <div>
-                    {/* Project Thumbnail Image */}
-                    {project.thumbnail && (
-                      <div className="w-full h-44 sm:h-48 overflow-hidden bg-slate-900 border-b border-gray-200 relative">
-                        <img
-                          src={project.thumbnail}
-                          alt={project.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            const parent = (e.target as HTMLElement).parentElement;
-                            if (parent) parent.style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
-
                     <div className="p-5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 flex-wrap">
@@ -164,11 +140,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </span>
                       </div>
 
-                      <h3 className="text-base font-bold text-slate-900 group-hover:text-[#0055ff] transition-colors leading-snug font-sans">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#0055ff] transition-colors leading-snug font-sans">
                         {project.title}
                       </h3>
 
-                      <p className="text-xs text-[#0055ff] font-mono font-bold">
+                      <p className="text-xs sm:text-sm text-[#0055ff] font-mono font-bold">
                         {project.subtitle}
                       </p>
 
@@ -230,9 +206,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Expanded Detail Panel (Spans full width of grid) */}
+                {/* Expanded Detail Panel (Spans full width of grid with comfortable max-width) */}
                 {isExpanded && (
-                  <div className="col-span-1 md:col-span-2 lg:col-span-3 bg-white border-2 border-[#0055ff] shadow-xl p-6 sm:p-8 space-y-6 relative my-2 animate-fadeIn">
+                  <div className="col-span-1 md:col-span-2 lg:col-span-3 bg-white border-2 border-[#0055ff] shadow-xl p-6 sm:p-8 space-y-6 relative my-2 animate-fadeIn w-full max-w-4xl mx-auto">
 
                     {/* Header */}
                     <div className="space-y-2.5 border-b border-gray-200 pb-5">
@@ -251,7 +227,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-sans">
                         {project.title}
                       </h3>
-                      <p className="text-slate-600 text-xs font-mono font-medium">
+                      <p className="text-slate-600 text-xs sm:text-sm font-mono font-medium">
                         {project.subtitle}
                       </p>
 
@@ -320,6 +296,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
                         const renderImageItem = (imgItem: any, idx: number) => {
                           if (!imgItem || !imgItem.url) return null;
+                          const directUrl = normalizeImageUrl(imgItem.url);
                           const sizeClass = 
                             imgItem.imageSize === 'sm' ? 'max-w-[220px]' :
                             imgItem.imageSize === 'md' ? 'max-w-[380px]' :
@@ -330,14 +307,16 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             imgItem.imageAlign === 'right' ? 'text-right' : 'text-center';
 
                           return (
-                            <div key={imgItem.id || idx} className={`my-0.5 inline-block ${sizeClass} ${alignClass === 'text-left' ? 'mr-auto' : alignClass === 'text-right' ? 'ml-auto' : 'mx-auto'}`}>
+                            <div key={imgItem.id || idx} className={`my-1 inline-block ${sizeClass} ${alignClass === 'text-left' ? 'mr-auto' : alignClass === 'text-right' ? 'ml-auto' : 'mx-auto'}`}>
                               <img 
-                                src={imgItem.url} 
+                                src={directUrl} 
                                 alt={sec.title || 'Project image'} 
-                                className="w-full h-auto object-cover max-h-[500px] block" 
+                                className="w-full h-auto object-cover max-h-[500px] block border border-gray-200" 
                                 referrerPolicy="no-referrer"
                                 onError={(e) => {
-                                  (e.target as HTMLElement).style.display = 'none';
+                                  // In case direct hotlinking is blocked by external server (like certain drive/notion links), keep visible with note
+                                  const target = e.currentTarget;
+                                  target.classList.add('opacity-40');
                                 }}
                               />
                             </div>
@@ -381,7 +360,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                   elements.push(
                                     <div
                                       key={`text-${lastIndex}`}
-                                      className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                      className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                       dangerouslySetInnerHTML={{ __html: formatProjectContent(textSegment) }}
                                     />
                                   );
@@ -409,7 +388,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 elements.push(
                                   <div
                                     key={`text-${lastIndex}`}
-                                    className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                    className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                     dangerouslySetInnerHTML={{ __html: formatProjectContent(textSegment) }}
                                   />
                                 );
@@ -441,7 +420,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                   ))}
                                   {sec.content && (
                                     <div
-                                      className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                      className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                       dangerouslySetInnerHTML={{ __html: formatProjectContent(sec.content.replace(/^\s+/, '')) }}
                                     />
                                   )}
@@ -456,7 +435,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 <div className="space-y-1">
                                   {topC && (
                                     <div
-                                      className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                      className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                       dangerouslySetInnerHTML={{ __html: formatProjectContent(topC) }}
                                     />
                                   )}
@@ -467,7 +446,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                   ))}
                                   {botC && (
                                     <div
-                                      className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                      className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                       dangerouslySetInnerHTML={{ __html: formatProjectContent(botC) }}
                                     />
                                   )}
@@ -478,7 +457,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 <div className="space-y-1">
                                   {sec.content && (
                                     <div
-                                      className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                      className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                       dangerouslySetInnerHTML={{ __html: formatProjectContent(sec.content.replace(/\s+$/, '')) }}
                                     />
                                   )}
@@ -496,7 +475,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             <div className="space-y-1">
                               {sec.content && (
                                 <div
-                                  className="text-slate-700 whitespace-pre-line leading-relaxed"
+                                  className="text-slate-700 whitespace-pre-line leading-relaxed text-sm sm:text-[15px]"
                                   dangerouslySetInnerHTML={{ __html: formatProjectContent(sec.content) }}
                                 />
                               )}
@@ -509,7 +488,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             <div className="space-y-1.5">
                               <div className="flex flex-wrap items-center justify-between gap-2 border-l-3 border-[#0055ff] pl-2.5">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <h4 className="text-sm font-bold text-slate-900 font-mono uppercase tracking-wider">
+                                  <h4 className="text-sm sm:text-base font-bold text-slate-900 font-mono uppercase tracking-wider">
                                     {sec.title}
                                   </h4>
                                   {sec.githubUrl && (
@@ -542,12 +521,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 </div>
                               )}
                               {sec.summary && (
-                                <p className="text-xs text-slate-500 font-mono font-medium pl-2.5 leading-relaxed">
+                                <p className="text-xs sm:text-sm text-slate-500 font-mono font-medium pl-2.5 leading-relaxed">
                                   {sec.summary}
                                 </p>
                               )}
                             </div>
-                            <div className="bg-white p-4 rounded-none border border-gray-200 text-xs leading-relaxed font-sans">
+                            <div className="bg-white p-4 sm:p-5 rounded-none border border-gray-200 text-sm sm:text-[15px] leading-relaxed font-sans">
                               {renderedContent}
                             </div>
                           </div>
@@ -555,7 +534,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       })
                     ) : (
                       <div className="space-y-3">
-                        <div className="bg-white p-4 rounded-none border border-gray-200 text-xs leading-relaxed font-sans">
+                        <div className="bg-white p-4 sm:p-5 rounded-none border border-gray-200 text-sm sm:text-[15px] leading-relaxed font-sans">
                           <p className="text-slate-700">{project.overview}</p>
                         </div>
                       </div>

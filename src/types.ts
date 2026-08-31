@@ -173,6 +173,10 @@ export interface UserProfile {
 
   // Home Section Customizations
   photoUrl?: string;
+  photoWidth?: number;
+  photoOffsetX?: number;
+  photoOffsetY?: number;
+  photoAlign?: 'left' | 'center' | 'right';
   homeCatchphrase?: string;
   homeBadges?: string[];
   homeCtaText?: string;
@@ -199,6 +203,7 @@ export interface UserProfile {
   skillCategories?: {
     title: string;
     skills: string[];
+    description?: string;
     color?: string;
   }[];
 }

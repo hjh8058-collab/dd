@@ -223,6 +223,10 @@ export default function App() {
           onNavigate={handleNavigate}
           onDownloadResume={handleDownloadResume}
           onSaveProfile={handleSaveProfile}
+          onOpenAdminLogin={() => {
+            setAdminTab('profile');
+            setAdminModalOpen(true);
+          }}
         />
 
         {/* 2. ABOUT ME & ACADEMIC BACKGROUND */}

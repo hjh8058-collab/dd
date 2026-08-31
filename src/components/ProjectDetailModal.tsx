@@ -62,16 +62,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
         {/* 1. Executive Overview & Purpose */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
             1. 프로젝트 개요 및 개발 목적 (Overview &amp; Purpose)
           </h3>
-          <div className="bg-white p-4 rounded-none border border-gray-200 space-y-2.5 text-xs leading-relaxed font-sans">
+          <div className="bg-white p-4 sm:p-5 rounded-none border border-gray-200 space-y-3 text-sm sm:text-[15px] leading-relaxed font-sans">
             <div>
-              <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-0.5">개요 (Overview):</span>
+              <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">개요 (Overview):</span>
               <p className="text-slate-700">{project.overview}</p>
             </div>
             <div>
-              <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-0.5">개발 목적 (Objective):</span>
+              <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">개발 목적 (Objective):</span>
               <p className="text-slate-700">{project.purpose}</p>
             </div>
           </div>
@@ -79,14 +79,14 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
         {/* 2. System Architecture Flowchart */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
             2. 시스템 아키텍처 (System Flow &amp; Architecture)
           </h3>
-          <div className="bg-[#1a1a1a] text-white p-4 rounded-none border border-slate-800 space-y-2 font-mono text-xs">
-            <div className="text-slate-400 font-bold mb-1.5 uppercase text-[10px]">// DATA &amp; CONTROL FLOW</div>
+          <div className="bg-[#1a1a1a] text-white p-4 sm:p-5 rounded-none border border-slate-800 space-y-2.5 font-mono text-xs sm:text-sm">
+            <div className="text-slate-400 font-bold mb-1.5 uppercase text-xs">// DATA &amp; CONTROL FLOW</div>
             <div className="space-y-1.5">
               {project.systemArchitecture.map((step, idx) => (
-                <div key={idx} className="flex items-start gap-2 bg-slate-800/80 p-2 border border-slate-700/60 rounded-none">
+                <div key={idx} className="flex items-start gap-2 bg-slate-800/80 p-2.5 border border-slate-700/60 rounded-none">
                   <span className="text-[#0055ff] font-bold">{idx + 1}.</span>
                   <span className="text-slate-200">{step}</span>
                 </div>
@@ -98,23 +98,23 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
         {/* 3. Hardware / Circuit Details (If available) */}
         {project.circuitSchematics && (
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
               3. 하드웨어 회로 &amp; PCB 설계 (Hardware &amp; PCB Stackup)
             </h3>
-            <div className="bg-white p-4 rounded-none border border-gray-200 space-y-3 text-xs font-sans">
+            <div className="bg-white p-4 sm:p-5 rounded-none border border-gray-200 space-y-3.5 text-sm sm:text-[15px] font-sans">
               <div>
-                <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-1">PCB 레이어 스택업:</span>
-                <p className="font-mono text-slate-700 bg-white p-2.5 rounded-none border border-gray-200">
+                <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">PCB 레이어 스택업:</span>
+                <p className="font-mono text-slate-700 bg-white p-2.5 rounded-none border border-gray-200 text-xs sm:text-sm">
                   {project.circuitSchematics.pcbLayers}
                 </p>
               </div>
 
               <div>
-                <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-1">핵심 부품 명세 (BOM - Bill of Materials):</span>
+                <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">핵심 부품 명세 (BOM - Bill of Materials):</span>
                 <div className="overflow-x-auto border border-gray-200">
-                  <table className="w-full text-left font-mono text-xs border-collapse bg-white">
+                  <table className="w-full text-left font-mono text-xs sm:text-sm border-collapse bg-white">
                     <thead>
-                      <tr className="bg-gray-100 text-slate-800 text-[10px] uppercase border-b border-gray-200">
+                      <tr className="bg-gray-100 text-slate-800 text-xs uppercase border-b border-gray-200">
                         <th className="p-2">부품명 (Part)</th>
                         <th className="p-2">사양 (Spec)</th>
                         <th className="p-2">담당 역할 (Role)</th>
@@ -134,7 +134,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               </div>
 
               <div>
-                <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-1">전원 설계 (Power Design):</span>
+                <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">전원 설계 (Power Design):</span>
                 <p className="text-slate-700">{project.circuitSchematics.powerDesign}</p>
               </div>
             </div>
@@ -144,23 +144,23 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
         {/* 4. Firmware / RTOS Architecture (If available) */}
         {project.firmwareArchitecture && (
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
               4. 임베디드 펌웨어 &amp; FSM 구조 (Firmware &amp; RTOS)
             </h3>
-            <div className="bg-white p-4 rounded-none border border-gray-200 space-y-3 text-xs font-sans">
+            <div className="bg-white p-4 sm:p-5 rounded-none border border-gray-200 space-y-3.5 text-sm sm:text-[15px] font-sans">
               <div>
-                <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-1">시스템 상태 머신 (FSM Flow):</span>
-                <p className="font-mono text-slate-200 bg-[#1a1a1a] p-3 rounded-none border border-slate-800">
+                <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">시스템 상태 머신 (FSM Flow):</span>
+                <p className="font-mono text-slate-200 bg-[#1a1a1a] p-3 rounded-none border border-slate-800 text-xs sm:text-sm">
                   {project.firmwareArchitecture.fsmDescription}
                 </p>
               </div>
 
               <div>
-                <span className="font-bold text-slate-900 uppercase font-mono text-[10px] block mb-1">FreeRTOS Task Priority Table:</span>
+                <span className="font-bold text-slate-900 uppercase font-mono text-xs block mb-1">FreeRTOS Task Priority Table:</span>
                 <div className="overflow-x-auto border border-gray-200">
-                  <table className="w-full text-left font-mono text-xs border-collapse bg-white">
+                  <table className="w-full text-left font-mono text-xs sm:text-sm border-collapse bg-white">
                     <thead>
-                      <tr className="bg-gray-100 text-slate-800 text-[10px] uppercase border-b border-gray-200">
+                      <tr className="bg-gray-100 text-slate-800 text-xs uppercase border-b border-gray-200">
                         <th className="p-2">Task Name</th>
                         <th className="p-2">Priority</th>
                         <th className="p-2">Period (ms)</th>
@@ -187,20 +187,20 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
         {/* 5. AI Model Details (If available) */}
         {project.aiModelDetails && (
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
               5. AI 모델 &amp; 양자화 파이프라인 (AI Model Architecture)
             </h3>
-            <div className="bg-[#1a1a1a] text-white p-4 rounded-none border border-slate-800 space-y-2 font-mono text-xs">
+            <div className="bg-[#1a1a1a] text-white p-4 sm:p-5 rounded-none border border-slate-800 space-y-2.5 font-mono text-xs sm:text-sm">
               <div>
-                <span className="text-[#0055ff] font-bold block mb-0.5 text-[10px] uppercase">Model Backbone:</span>
+                <span className="text-[#0055ff] font-bold block mb-0.5 text-xs uppercase">Model Backbone:</span>
                 <p className="text-slate-200">{project.aiModelDetails.modelType}</p>
               </div>
               <div>
-                <span className="text-[#0055ff] font-bold block mb-0.5 text-[10px] uppercase">Dataset:</span>
+                <span className="text-[#0055ff] font-bold block mb-0.5 text-xs uppercase">Dataset:</span>
                 <p className="text-slate-200">{project.aiModelDetails.dataset}</p>
               </div>
               <div>
-                <span className="text-[#0055ff] font-bold block mb-0.5 text-[10px] uppercase">TensorRT Quantization &amp; Optimization:</span>
+                <span className="text-[#0055ff] font-bold block mb-0.5 text-xs uppercase">TensorRT Quantization &amp; Optimization:</span>
                 <p className="text-emerald-400 font-semibold">{project.aiModelDetails.quantization}</p>
               </div>
             </div>
@@ -209,7 +209,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
         {/* 6. Experimental Benchmark Metrics */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
             6. 실험 및 측정 성능 결과 (Benchmark Metrics)
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
@@ -242,18 +242,18 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
         {/* 7. Troubleshooting & Debugging Logs */}
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 border-l-3 border-[#0055ff] pl-2.5 font-mono uppercase tracking-wider">
             7. 문제 해결 및 트러블슈팅 (Engineering Trouble Shooting)
           </h3>
           <div className="space-y-2">
             {project.troubleshooting.map((item, idx) => (
-              <div key={idx} className="bg-white p-3.5 rounded-none border border-gray-200 text-xs space-y-1.5 font-sans">
+              <div key={idx} className="bg-white p-3.5 sm:p-4 rounded-none border border-gray-200 text-sm sm:text-[15px] space-y-2 font-sans">
                 <div className="flex items-center gap-2 font-bold text-rose-700">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>문제 (Issue): {item.problem}</span>
                 </div>
                 <p className="text-slate-600 pl-6"><strong className="text-slate-800">원인 (Cause):</strong> {item.cause}</p>
-                <div className="flex items-start gap-2 bg-emerald-50 text-emerald-900 p-2 rounded-none border border-emerald-200 font-semibold text-xs">
+                <div className="flex items-start gap-2 bg-emerald-50 text-emerald-900 p-2.5 rounded-none border border-emerald-200 font-semibold text-xs sm:text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>해결 방법 (Solution): {item.solution}</span>
                 </div>

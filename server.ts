@@ -120,6 +120,16 @@ export const initialBlogPosts: BlogPost[] = ${JSON.stringify(data.blogs || [], n
 }
 
 async function startServer() {
+  // Sync stored data to mockData.ts and public data at boot
+  try {
+    const existing = getStoredData();
+    if (existing) {
+      saveStoredData(existing);
+    }
+  } catch (e) {
+    console.warn('Initial data sync note:', e);
+  }
+
   const app = express();
   const PORT = 3000;
 
@@ -127,8 +137,13 @@ async function startServer() {
   app.use(express.json({ limit: '100mb' }));
   app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
-  // Serve static uploads
+  // Serve static uploads from public/uploads and dist/uploads
   app.use('/uploads', express.static(UPLOAD_DIR));
+  app.use('/uploads', express.static(path.join(process.cwd(), 'dist', 'uploads')));
+
+  // Serve static data store
+  app.use('/data', express.static(PUBLIC_DATA_DIR));
+  app.use('/data', express.static(path.join(process.cwd(), 'dist', 'data')));
 
   // 1. Health check
   app.get('/api/health', (req: Request, res: Response) => {

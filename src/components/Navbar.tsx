@@ -99,23 +99,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Actions: Admin Mode */}
+          {/* Actions: Admin Status (Only visible when logged in) */}
           <div className="hidden sm:flex items-center gap-2.5 font-mono">
-            {isAdmin ? (
+            {isAdmin && (
               <button
                 onClick={onLogoutAdmin}
                 className="w-9 h-9 flex items-center justify-center rounded-none bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors border border-emerald-300 shadow-2xs"
                 title="관리자 모드 켜짐 (클릭하여 로그아웃)"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              </button>
-            ) : (
-              <button
-                onClick={onOpenAdminLogin}
-                className="w-9 h-9 flex items-center justify-center rounded-none bg-[#1a1a1a] text-white hover:bg-[#0055ff] transition-colors shadow-2xs"
-                title="관리자 로그인 (비밀번호: 0405)"
-              >
-                <Lock className="w-4 h-4 text-blue-400" />
               </button>
             )}
           </div>
@@ -147,8 +139,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {item.label}
               </button>
             ))}
-            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
-              {isAdmin ? (
+            {isAdmin && (
+              <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
                 <button
                   onClick={onLogoutAdmin}
                   className="w-full flex items-center justify-center gap-2 py-2 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800"
@@ -156,19 +148,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Unlock className="w-4 h-4" />
                   관리자 모드 해제
                 </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenAdminLogin();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 py-2 rounded-md text-xs font-semibold bg-slate-900 text-white"
-                >
-                  <Lock className="w-4 h-4" />
-                  관리자 로그인 (비밀번호: 0405)
-                </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </div>

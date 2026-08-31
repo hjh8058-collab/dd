@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserProfile, Project, ResearchItem, GalleryItem, BlogPost, ContactMessage, Category, ProjectSectionItem, ProjectPdfItem } from '../types';
-import { X, Lock, KeyRound, Plus, Trash2, Edit3, Save, RefreshCw, Upload, Image as ImageIcon, ArrowLeft, CheckCircle2, Github, FileText, Download, Cloud } from 'lucide-react';
+import { X, Lock, KeyRound, Plus, Trash2, Edit3, Save, RefreshCw, Upload, Image as ImageIcon, ArrowLeft, CheckCircle2, Github, FileText, Download, Cloud, Check } from 'lucide-react';
 import { compressImage } from '../utils/imageCompressor';
 import { uploadFileToServer, syncAllPortfolio } from '../utils/api';
+import { normalizeImageUrl } from '../utils/imageUrl';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -132,10 +133,15 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     }
   };
 
-  const handleCategoryChange = (index: number, title: string, skillsStr: string) => {
+  const handleCategoryChange = (index: number, title: string, skillsStr: string, description?: string) => {
     const updated = [...(editableProfile.skillCategories || [])];
     const skills = skillsStr.split(',').map(s => s.trim());
-    updated[index] = { ...updated[index], title, skills };
+    updated[index] = { 
+      ...updated[index], 
+      title, 
+      skills, 
+      description: description !== undefined ? description : updated[index].description 
+    };
     setEditableProfile({ ...editableProfile, skillCategories: updated });
   };
 
@@ -144,6 +150,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     updated.push({
       title: '새 기술 스택 카테고리',
       skills: ['스킬1', '스킬2'],
+      description: '활용 경험 및 선정한 이유를 간략하게 입력하세요.',
       color: 'border-l-[#0055ff]'
     });
     setEditableProfile({ ...editableProfile, skillCategories: updated });
@@ -237,19 +244,49 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     e.preventDefault();
     if (!editingProject) return;
 
+    // Normalize all URLs (thumbnail, section images, section github, pdf urls)
+    const sanitizedProject: Project = {
+      ...editingProject,
+      thumbnail: normalizeImageUrl(editingProject.thumbnail),
+      githubUrl: editingProject.githubUrl?.trim() || '',
+    };
+
+    if (sanitizedProject.sections) {
+      const updatedSecs: Record<string, ProjectSectionItem> = {};
+      for (const [sKey, sVal] of Object.entries(sanitizedProject.sections as Record<string, ProjectSectionItem>)) {
+        if (!sVal) continue;
+        const secCopy: ProjectSectionItem = {
+          title: sVal.title || '',
+          content: sVal.content || '',
+          ...sVal,
+        };
+        if (secCopy.imageUrl) {
+          secCopy.imageUrl = normalizeImageUrl(secCopy.imageUrl);
+        }
+        if (Array.isArray(secCopy.images)) {
+          secCopy.images = secCopy.images.map((imgItem) => ({
+            ...imgItem,
+            url: normalizeImageUrl(imgItem.url)
+          }));
+        }
+        updatedSecs[sKey] = secCopy;
+      }
+      sanitizedProject.sections = updatedSecs;
+    }
+
     let updatedList: Project[];
-    const exists = editableProjects.some(p => p.id === editingProject.id);
+    const exists = editableProjects.some(p => p.id === sanitizedProject.id);
 
     if (exists) {
-      updatedList = editableProjects.map(p => p.id === editingProject.id ? editingProject : p);
+      updatedList = editableProjects.map(p => p.id === sanitizedProject.id ? sanitizedProject : p);
     } else {
-      updatedList = [...editableProjects, editingProject];
+      updatedList = [...editableProjects, sanitizedProject];
     }
 
     setEditableProjects(updatedList);
     onSaveProjects(updatedList);
     setEditingProject(null);
-    alert('대표 프로젝트 정보가 성공적으로 저장되었습니다!');
+    alert('✅ 프로젝트 정보(텍스트, 이미지 URL, 문서)가 성공적으로 저장 및 영구 반영되었습니다!');
   };
 
   const handleDeleteProject = (id: string) => {
@@ -507,9 +544,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-slate-900 text-base">관리자 비밀번호 입력</h3>
+              <h3 className="font-bold text-slate-900 text-base">관리자 인증</h3>
               <p className="text-xs text-slate-600 font-mono">
-                관리자 패스워드를 입력하세요. (비밀번호: <strong className="text-blue-600">0405</strong>)
+                관리자 비밀번호를 입력하세요.
               </p>
             </div>
 
@@ -517,7 +554,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <input
                 type="password"
                 required
-                placeholder="비밀번호 입력 (0405)"
+                placeholder="비밀번호를 입력하세요"
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-sm font-mono outline-none"
@@ -525,7 +562,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               {authError && (
                 <p className="text-xs text-rose-600 font-mono font-bold text-center">
-                  비밀번호가 올바르지 않습니다. (0405)
+                  비밀번호가 올바르지 않습니다.
                 </p>
               )}
 
@@ -612,18 +649,50 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 {/* Project Editor Form View */}
                 {editingProject ? (
                   <div className="bg-slate-50 p-5 rounded-xl border border-slate-300 space-y-5">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                      <button
-                        onClick={() => setEditingProject(null)}
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-600 hover:text-slate-900"
-                      >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>목록으로 돌아가기</span>
-                      </button>
+                    {/* Top Sticky Header with Direct Save Button */}
+                    <div className="sticky top-0 z-30 bg-slate-900 text-white p-3 rounded-lg flex flex-wrap items-center justify-between gap-2 shadow-md">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm('저장하지 않고 목록으로 돌아가시겠습니까? 변경사항이 유실될 수 있습니다.')) {
+                              setEditingProject(null);
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-mono font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded transition-colors"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>목록으로</span>
+                        </button>
+                        <div>
+                          <h4 className="font-bold text-white text-xs sm:text-sm font-sans">
+                            {editableProjects.some(p => p.id === editingProject.id) ? `[편집 중] ${editingProject.title || '프로젝트'}` : '새 프로젝트 등록'}
+                          </h4>
+                          <span className="text-[10px] text-amber-300 font-mono hidden sm:inline">
+                            💡 수정 후 아래 파란 버튼을 누르면 서버 및 배포 환경에 즉시 반영됩니다.
+                          </span>
+                        </div>
+                      </div>
 
-                      <h4 className="font-bold text-slate-900 text-sm font-mono">
-                        {editableProjects.some(p => p.id === editingProject.id) ? '프로젝트 수정' : '새 프로젝트 추가'}
-                      </h4>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          const formEl = (e.currentTarget.closest('.bg-slate-50') as HTMLElement)?.querySelector('form');
+                          if (formEl) {
+                            if (formEl.checkValidity()) {
+                              handleSaveProjectForm(e as any);
+                            } else {
+                              formEl.reportValidity();
+                            }
+                          } else {
+                            handleSaveProjectForm(e as any);
+                          }
+                        }}
+                        className="px-4 py-2 bg-[#0055ff] hover:bg-blue-600 active:bg-blue-700 text-white font-mono font-bold text-xs rounded-md shadow-lg flex items-center gap-2 transition-all transform hover:scale-[1.02]"
+                      >
+                        <Save className="w-4 h-4" />
+                        <span>프로젝트 저장하기 (즉시 반영)</span>
+                      </button>
                     </div>
 
                     <form onSubmit={handleSaveProjectForm} className="space-y-4 text-xs">
@@ -1712,15 +1781,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   {/* Profile Photo Management */}
                   <div className="space-y-3 bg-white p-3 rounded-lg border border-slate-200">
                     <span className="font-mono font-bold text-slate-800 text-xs block">
-                      📷 프로필 / 증명사진 이미지 설정
+                      📷 프로필 / 증명사진 이미지 설정 (원본 비율 및 크기 조절)
                     </span>
-                    <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex flex-wrap items-start gap-4">
                       {editableProfile.photoUrl && (
-                        <div className="w-20 h-20 bg-slate-100 border border-slate-300 rounded overflow-hidden shrink-0">
-                          <img src={editableProfile.photoUrl} alt="미리보기" className="w-full h-full object-cover" />
+                        <div className="bg-slate-50 border border-slate-300 p-1.5 shrink-0 max-w-[120px] text-center">
+                          <img 
+                            src={editableProfile.photoUrl} 
+                            alt="미리보기" 
+                            className="w-full h-auto object-contain max-h-28 mx-auto" 
+                          />
+                          <span className="text-[10px] font-mono text-slate-500 block mt-1">
+                            {editableProfile.photoWidth || 280}px
+                          </span>
                         </div>
                       )}
-                      <div className="flex-1 space-y-2">
+                      <div className="flex-1 space-y-3">
                         <div className="flex items-center gap-2">
                           <label className="px-3 py-1.5 bg-[#0055ff] hover:bg-blue-700 text-white font-mono font-bold text-xs rounded cursor-pointer transition-colors inline-flex items-center gap-1.5">
                             <Upload className="w-3.5 h-3.5" />
@@ -1742,16 +1818,77 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                             </button>
                           )}
                         </div>
-                        <div className="text-[11px] font-mono text-slate-500">
-                          또는 이미지 URL 직접 입력:
+
+                        {/* Photo Width Slider */}
+                        <div className="p-2.5 bg-slate-50 border border-slate-200 rounded space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px] font-mono">
+                            <span className="text-slate-700 font-bold">사진 표시 너비 (Width):</span>
+                            <span className="text-[#0055ff] font-bold">{editableProfile.photoWidth || 280}px</span>
+                          </div>
+                          <input
+                            type="range"
+                            min="120"
+                            max="480"
+                            step="10"
+                            value={editableProfile.photoWidth || 280}
+                            onChange={(e) => setEditableProfile({ ...editableProfile, photoWidth: Number(e.target.value) })}
+                            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#0055ff]"
+                          />
+                          <div className="flex items-center gap-1 pt-0.5">
+                            {[180, 240, 280, 340, 420].map((pw) => (
+                              <button
+                                key={pw}
+                                type="button"
+                                onClick={() => setEditableProfile({ ...editableProfile, photoWidth: pw })}
+                                className={`px-2 py-0.5 text-[10px] font-mono border rounded ${
+                                  (editableProfile.photoWidth || 280) === pw
+                                    ? 'bg-[#0055ff] text-white border-[#0055ff] font-bold'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                                }`}
+                              >
+                                {pw}px
+                              </button>
+                            ))}
+                          </div>
                         </div>
-                        <input
-                          type="text"
-                          value={editableProfile.photoUrl || ''}
-                          onChange={(e) => setEditableProfile({ ...editableProfile, photoUrl: e.target.value })}
-                          className="w-full px-2.5 py-1.5 rounded border border-slate-300 font-mono text-xs"
-                          placeholder="https://..."
-                        />
+
+                        {/* Photo Alignment */}
+                        <div className="flex items-center gap-3 text-[11px] font-mono">
+                          <span className="text-slate-700 font-bold">표시 위치:</span>
+                          <div className="flex items-center gap-1">
+                            {[
+                              { id: 'left', label: '좌측' },
+                              { id: 'center', label: '가운데' },
+                              { id: 'right', label: '우측' },
+                            ].map((alignOpt) => (
+                              <button
+                                key={alignOpt.id}
+                                type="button"
+                                onClick={() => setEditableProfile({ ...editableProfile, photoAlign: alignOpt.id as any })}
+                                className={`px-2.5 py-1 text-[10px] font-mono border rounded ${
+                                  (editableProfile.photoAlign || 'center') === alignOpt.id
+                                    ? 'bg-slate-900 text-white border-slate-900 font-bold'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                                }`}
+                              >
+                                {alignOpt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="text-[11px] font-mono text-slate-500 mb-1">
+                            또는 이미지 URL 직접 입력:
+                          </div>
+                          <input
+                            type="text"
+                            value={editableProfile.photoUrl || ''}
+                            onChange={(e) => setEditableProfile({ ...editableProfile, photoUrl: e.target.value })}
+                            className="w-full px-2.5 py-1.5 rounded border border-slate-300 font-mono text-xs"
+                            placeholder="https://..."
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2205,9 +2342,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           <input
                             type="text"
                             value={cat.skills.join(', ')}
-                            onChange={(e) => handleCategoryChange(idx, cat.title, e.target.value)}
+                            onChange={(e) => handleCategoryChange(idx, cat.title, e.target.value, cat.description)}
                             placeholder="예: C / C++, Python, Verilog, MATLAB"
                             className="w-full px-2.5 py-1.5 rounded border border-slate-300 font-mono text-xs"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono text-slate-500 mb-1">
+                            기술 스택 설명 (어떻게 활용했는지 / 선정한 이유):
+                          </label>
+                          <input
+                            type="text"
+                            value={cat.description || ''}
+                            onChange={(e) => handleCategoryChange(idx, cat.title, cat.skills.join(', '), e.target.value)}
+                            placeholder="예: 프로젝트에서 어떻게 활용했는지와 선정한 이유를 간략하게 작성하세요."
+                            className="w-full px-2.5 py-1.5 rounded border border-slate-300 font-sans text-xs"
                           />
                         </div>
                       </div>
