@@ -90,7 +90,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
               </div>
               <div className="font-bold text-slate-900 text-sm">{profile.university}</div>
               <div className="text-xs text-slate-600">{profile.major}</div>
-              <div className="text-xs font-mono text-[#0055ff] font-bold pt-0.5">학점: {profile.gpa}</div>
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserProfile, Project, ResearchItem, GalleryItem, BlogPost, ContactMessage, Category, ProjectSectionItem, ProjectPdfItem } from '../types';
-import { X, Lock, KeyRound, Plus, Trash2, Edit3, Save, RefreshCw, Upload, Image as ImageIcon, ArrowLeft, CheckCircle2, Github, FileText, Download, Cloud, Check } from 'lucide-react';
+import { X, Lock, KeyRound, Plus, Trash2, Edit3, Save, RefreshCw, Upload, Image as ImageIcon, ArrowLeft, CheckCircle2, Github, FileText, Download, Cloud, Check, ArrowUp, ArrowDown, ChevronUp, ChevronDown } from 'lucide-react';
 import { compressImage } from '../utils/imageCompressor';
 import { uploadFileToServer, syncAllPortfolio } from '../utils/api';
 import { normalizeImageUrl } from '../utils/imageUrl';
@@ -301,6 +301,38 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       setEditingProject(null);
     }
     setDeleteConfirmProjectId(null);
+  };
+
+  const handleMoveProject = (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= editableProjects.length) return;
+    const updated = [...editableProjects];
+    const temp = updated[index];
+    updated[index] = updated[targetIndex];
+    updated[targetIndex] = temp;
+    setEditableProjects(updated);
+    onSaveProjects(updated);
+  };
+
+  const handleMoveSection = (sectionKey: string, direction: 'up' | 'down') => {
+    if (!editingProject || !editingProject.sections) return;
+    const entries = Object.entries(editingProject.sections as Record<string, ProjectSectionItem>);
+    const index = entries.findIndex(([k]) => k === sectionKey);
+    if (index < 0) return;
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= entries.length) return;
+    const newEntries = [...entries];
+    const temp = newEntries[index];
+    newEntries[index] = newEntries[targetIndex];
+    newEntries[targetIndex] = temp;
+    const newSections: Record<string, ProjectSectionItem> = {};
+    newEntries.forEach(([k, v]) => {
+      newSections[k] = v;
+    });
+    setEditingProject({
+      ...editingProject,
+      sections: newSections
+    });
   };
 
   const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -916,37 +948,68 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           </button>
                         </div>
 
-                        {editingProject.sections && Object.entries(editingProject.sections as Record<string, ProjectSectionItem>).map(([key, sec]) => (
-                          <div key={key} className="bg-white p-4 rounded-lg border border-slate-300 space-y-3 relative shadow-2xs">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updatedSections = { ...editingProject.sections };
-                                delete updatedSections[key];
-                                setEditingProject({ ...editingProject, sections: updatedSections });
-                              }}
-                              className="absolute top-3 right-3 text-rose-600 hover:text-rose-800 text-xs font-bold bg-rose-50 px-2 py-1 rounded"
-                              title="삭제"
-                            >
-                              삭제 ✕
-                            </button>
+                        {editingProject.sections && Object.entries(editingProject.sections as Record<string, ProjectSectionItem>).map(([key, sec], secIdx, allEntries) => (
+                            <div key={key} className="bg-white p-4 rounded-lg border border-slate-300 space-y-3 relative shadow-2xs">
+                              <div className="flex flex-wrap items-center justify-between border-b border-slate-100 pb-2 gap-2">
+                                <span className="text-[11px] font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded flex items-center gap-1">
+                                  <span>순서 #{secIdx + 1}</span>
+                                  {sec.title && <span className="text-slate-500 font-normal truncate max-w-[200px]">({sec.title})</span>}
+                                </span>
+                                
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={secIdx === 0}
+                                    onClick={() => handleMoveSection(key, 'up')}
+                                    className="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-slate-100 text-slate-700 text-xs font-bold rounded flex items-center gap-0.5 transition-colors"
+                                    title="위로 이동"
+                                  >
+                                    <ArrowUp className="w-3.5 h-3.5" />
+                                    <span>위로</span>
+                                  </button>
 
-                            <div>
-                              <label className="block font-mono text-slate-700 font-bold text-[11px] mb-1">
-                                섹션 소제목 (Title)
-                              </label>
-                              <input
-                                type="text"
-                                value={sec.title || ''}
-                                onChange={(e) => {
-                                  const updatedSections = { ...(editingProject.sections || {}) };
-                                  updatedSections[key] = { ...sec, title: e.target.value };
-                                  setEditingProject({ ...editingProject, sections: updatedSections });
-                                }}
-                                className="w-full px-3 py-2 rounded border border-slate-300 font-sans font-bold text-xs"
-                                placeholder="예: 1. 프로젝트 개요 및 개발 목적"
-                              />
-                            </div>
+                                  <button
+                                    type="button"
+                                    disabled={secIdx === allEntries.length - 1}
+                                    onClick={() => handleMoveSection(key, 'down')}
+                                    className="px-2 py-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-slate-100 text-slate-700 text-xs font-bold rounded flex items-center gap-0.5 transition-colors"
+                                    title="아래로 이동"
+                                  >
+                                    <ArrowDown className="w-3.5 h-3.5" />
+                                    <span>아래로</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updatedSections = { ...editingProject.sections };
+                                      delete updatedSections[key];
+                                      setEditingProject({ ...editingProject, sections: updatedSections });
+                                    }}
+                                    className="text-rose-600 hover:text-rose-800 text-xs font-bold bg-rose-50 hover:bg-rose-100 px-2 py-1 rounded transition-colors ml-1"
+                                    title="삭제"
+                                  >
+                                    삭제 ✕
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block font-mono text-slate-700 font-bold text-[11px] mb-1">
+                                  섹션 소제목 (Title)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={sec.title || ''}
+                                  onChange={(e) => {
+                                    const updatedSections = { ...(editingProject.sections || {}) };
+                                    updatedSections[key] = { ...sec, title: e.target.value };
+                                    setEditingProject({ ...editingProject, sections: updatedSections });
+                                  }}
+                                  className="w-full px-3 py-2 rounded border border-slate-300 font-sans font-bold text-xs"
+                                  placeholder="예: 1. 프로젝트 개요 및 개발 목적"
+                                />
+                              </div>
 
                             {/* Section Period / Date Input */}
                             <div>
@@ -1583,12 +1646,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 gap-3">
-                      {editableProjects.map((proj) => (
+                      {editableProjects.map((proj, pIdx) => (
                         <div
                           key={proj.id}
                           className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-blue-400 transition-colors"
                         >
                           <div className="flex items-center gap-3">
+                            {/* Order Position Badge */}
+                            <div className="flex flex-col items-center justify-center bg-slate-200/80 px-2 py-1.5 rounded text-[10px] font-mono font-bold text-slate-700 select-none flex-shrink-0">
+                              <span>#{pIdx + 1}</span>
+                            </div>
+
                             <div className="w-16 h-14 bg-slate-900 rounded overflow-hidden flex-shrink-0 border border-slate-300">
                               <img
                                 src={proj.thumbnail}
@@ -1601,6 +1669,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                                 <span className="px-1.5 py-0.5 bg-slate-200 text-slate-800 text-[10px] font-mono font-bold rounded">
                                   {proj.category}
                                 </span>
+                                {proj.isMain && (
+                                  <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-mono font-bold rounded border border-amber-300">
+                                    MAIN
+                                  </span>
+                                )}
                                 <h5 className="font-bold text-slate-900 text-sm font-sans">
                                   {proj.title}
                                 </h5>
@@ -1611,7 +1684,30 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 self-end sm:self-center font-mono text-xs">
+                          <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center font-mono text-xs">
+                            {/* Reorder Up / Down */}
+                            <button
+                              type="button"
+                              disabled={pIdx === 0}
+                              onClick={() => handleMoveProject(pIdx, 'up')}
+                              className="px-2 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white text-slate-700 font-bold border border-slate-300 rounded inline-flex items-center gap-0.5 transition-colors shadow-2xs"
+                              title="프로젝트 위로 이동"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                              <span>위로</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={pIdx === editableProjects.length - 1}
+                              onClick={() => handleMoveProject(pIdx, 'down')}
+                              className="px-2 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-white text-slate-700 font-bold border border-slate-300 rounded inline-flex items-center gap-0.5 transition-colors shadow-2xs"
+                              title="프로젝트 아래로 이동"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                              <span>아래로</span>
+                            </button>
+
                             <button
                               onClick={() => {
                                 const pCopy = { ...proj };
