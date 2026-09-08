@@ -11,16 +11,18 @@ import {
   resetPortfolioOnServer,
 } from './api';
 
-const KEYS = {
-  PROFILE: 'ee_showcase_profile_v1',
-  PROJECTS: 'ee_showcase_projects_v1',
-  RESEARCH: 'ee_showcase_research_v1',
-  GALLERY: 'ee_showcase_gallery_v1',
-  PAPERS: 'ee_showcase_papers_v1',
-  BLOGS: 'ee_showcase_blogs_v1',
-  MESSAGES: 'ee_showcase_messages_v1',
-  ADMIN_AUTH: 'ee_showcase_admin_auth_v1',
+export const STORAGE_KEYS = {
+  PROFILE: 'ee_showcase_profile_v2',
+  PROJECTS: 'ee_showcase_projects_v2',
+  RESEARCH: 'ee_showcase_research_v2',
+  GALLERY: 'ee_showcase_gallery_v2',
+  PAPERS: 'ee_showcase_papers_v2',
+  BLOGS: 'ee_showcase_blogs_v2',
+  MESSAGES: 'ee_showcase_messages_v2',
+  ADMIN_AUTH: 'ee_showcase_admin_auth_v2',
 };
+
+const KEYS = STORAGE_KEYS;
 
 export const loadProfile = (): UserProfile => {
   try {

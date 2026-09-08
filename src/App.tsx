@@ -9,6 +9,7 @@ import {
   ContactMessage,
 } from './types';
 import {
+  STORAGE_KEYS,
   loadProfile,
   saveProfile,
   loadProjects,
@@ -69,31 +70,31 @@ export default function App() {
       if (serverData) {
         if (serverData.profile) {
           setProfile(serverData.profile);
-          try { localStorage.setItem('ee_showcase_profile_v1', JSON.stringify(serverData.profile)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(serverData.profile)); } catch {}
         }
         if (serverData.projects && Array.isArray(serverData.projects) && serverData.projects.length > 0) {
           setProjects(serverData.projects);
-          try { localStorage.setItem('ee_showcase_projects_v1', JSON.stringify(serverData.projects)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(serverData.projects)); } catch {}
         }
         if (serverData.research && Array.isArray(serverData.research)) {
           setResearchList(serverData.research);
-          try { localStorage.setItem('ee_showcase_research_v1', JSON.stringify(serverData.research)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.RESEARCH, JSON.stringify(serverData.research)); } catch {}
         }
         if (serverData.gallery && Array.isArray(serverData.gallery)) {
           setGallery(serverData.gallery);
-          try { localStorage.setItem('ee_showcase_gallery_v1', JSON.stringify(serverData.gallery)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(serverData.gallery)); } catch {}
         }
         if (serverData.papers && Array.isArray(serverData.papers)) {
           setPapers(serverData.papers);
-          try { localStorage.setItem('ee_showcase_papers_v1', JSON.stringify(serverData.papers)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(serverData.papers)); } catch {}
         }
         if (serverData.blogs && Array.isArray(serverData.blogs)) {
           setBlogs(serverData.blogs);
-          try { localStorage.setItem('ee_showcase_blogs_v1', JSON.stringify(serverData.blogs)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.BLOGS, JSON.stringify(serverData.blogs)); } catch {}
         }
         if (serverData.messages && Array.isArray(serverData.messages)) {
           setMessages(serverData.messages);
-          try { localStorage.setItem('ee_showcase_messages_v1', JSON.stringify(serverData.messages)); } catch {}
+          try { localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(serverData.messages)); } catch {}
         }
       } else {
         // If server is clean (first launch), sync current profile and projects to server
